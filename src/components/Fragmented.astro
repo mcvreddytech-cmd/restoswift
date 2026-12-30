@@ -1,0 +1,58 @@
+---
+import { Picture } from 'astro:assets';
+import counter from '../assets/film/counter-before.webp';
+---
+
+<section class="section" aria-labelledby="frag-title">
+  <div class="wrap grid">
+    <figure>
+      <Picture
+        src={counter}
+        formats={['avif']} fallbackFormat="webp"
+        alt="A restaurant counter in cold light. One person stands behind a POS terminal and three separate tablets, with pickup, delivery, table and web orders arriving at once."
+        widths={[480, 800, 1200, 1600]}
+        sizes="(min-width: 64rem) 58vw, 92vw"
+      />
+    </figure>
+    <div class="text">
+      <h2 id="frag-title">The people were never the problem.</h2>
+      <p class="lead">
+        Four orders, four screens, and one person joining them up by hand. Every system on that counter works. They
+        just don’t work together.
+      </p>
+      <p class="lead">
+        Each new channel, platform and location adds another gap. RestoSwift closes the gaps, starting with the systems
+        you already have.
+      </p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .grid {
+    display: grid;
+    gap: 2.5rem clamp(2.5rem, 5vw, 5.5rem);
+    align-items: center;
+  }
+  img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: var(--radius-media);
+  }
+  .text {
+    display: grid;
+    gap: 1.25rem;
+  }
+  h2 {
+    margin-bottom: 0.5rem;
+  }
+  @media (min-width: 64rem) {
+    .grid {
+      grid-template-columns: 7fr 5fr;
+    }
+    img {
+      aspect-ratio: 3 / 2;
+    }
+  }
+</style>

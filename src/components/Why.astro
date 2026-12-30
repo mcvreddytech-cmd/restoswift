@@ -1,0 +1,70 @@
+---
+const reasons = [
+  {
+    title: 'We keep what works',
+    text: 'Your current POS is an investment. We extend it where that is practical, and only recommend replacing it when it is not.',
+  },
+  {
+    title: 'We know both sides of the counter',
+    text: 'An integration can be technically correct and still slow down a Friday night. We design for the shift, then for the API.',
+  },
+  {
+    title: 'We stay with it, end to end',
+    text: 'Discovery, build, testing, documentation and support sit in one engagement, so responsibility never falls between vendors.',
+  },
+  {
+    title: 'We say what is possible, and what is not',
+    text: 'We check native features, APIs, webhooks and approved integration routes first, then recommend the safest practical option.',
+  },
+];
+---
+
+<section class="section why" aria-labelledby="why-title">
+  <div class="wrap grid">
+    <h2 id="why-title">Why RestoSwift</h2>
+    <dl>
+      {
+        reasons.map((r) => (
+          <div>
+            <dt>{r.title}</dt>
+            <dd>{r.text}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </div>
+</section>
+
+<style>
+  .why {
+    padding-top: 0;
+  }
+  .grid {
+    display: grid;
+    gap: 2.5rem clamp(2rem, 6vw, 6rem);
+  }
+  dl {
+    display: grid;
+    gap: 2.75rem clamp(2rem, 4vw, 4rem);
+  }
+  dt {
+    font-weight: 600;
+    font-size: var(--h4);
+    line-height: 1.3;
+    letter-spacing: -0.015em;
+    margin-bottom: 0.625rem;
+  }
+  dd {
+    color: var(--ink-soft);
+  }
+  @media (min-width: 48rem) {
+    dl {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  @media (min-width: 64rem) {
+    .grid {
+      grid-template-columns: 4fr 8fr;
+    }
+  }
+</style>

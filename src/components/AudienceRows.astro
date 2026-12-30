@@ -1,0 +1,56 @@
+---
+interface Props {
+  items: { name: string; text: string; asks: string[] }[];
+}
+const { items } = Astro.props;
+---
+
+<div class="rows">
+  {
+    items.map((a) => (
+      <article>
+        <h3>{a.name}</h3>
+        <p>{a.text}</p>
+        <ul>
+          {a.asks.map((x) => (
+            <li>{x}</li>
+          ))}
+        </ul>
+      </article>
+    ))
+  }
+</div>
+
+<style>
+  .rows {
+    margin-top: clamp(2.5rem, 4.5vw, 4rem);
+    border-bottom: 1px solid var(--rule);
+  }
+  article {
+    display: grid;
+    gap: 1rem clamp(2rem, 4vw, 4rem);
+    padding-block: clamp(2rem, 3vw, 2.75rem);
+    border-top: 1px solid var(--rule);
+  }
+  h3 {
+    max-width: 16ch;
+  }
+  p {
+    color: var(--ink-soft);
+  }
+  ul {
+    padding-left: 1.125rem;
+  }
+  li {
+    margin-bottom: 0.375rem;
+    font-weight: 500;
+  }
+  li::marker {
+    color: var(--line);
+  }
+  @media (min-width: 64rem) {
+    article {
+      grid-template-columns: 4fr 5fr 3.5fr;
+    }
+  }
+</style>

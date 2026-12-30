@@ -1,0 +1,187 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Process from '../components/Process.astro';
+import Cta from '../components/Cta.astro';
+import bridge from '../assets/film/bridge.webp';
+import { solutions } from '../data/solutions';
+
+const url = Astro.site?.href ?? '';
+const jsonLd = solutions.map((s) => ({
+  '@type': 'Service',
+  name: s.title,
+  description: s.outcome,
+  provider: { '@id': `${url}#organization` },
+  url: `${url}solutions/#${s.id}`,
+}));
+---
+
+<Base
+  title="POS, ordering and loyalty integration | RestoSwift Solutions"
+  description="POS integration and consulting, ordering and delivery, loyalty and CRM, kitchen workflows, enterprise connectivity, custom POS extensions and support."
+  jsonLd={jsonLd}
+>
+  <PageHero
+    title="Your POS is the starting point, not the limit."
+    lead="We connect the systems around it, extend it where the standard product stops, and support the result once it is live."
+    image={bridge}
+    alt="A white bridge carrying a blue line from a restaurant on one plate to the edge of another"
+    position="50% 78%"
+  />
+
+  <div class="wrap section layout">
+    <nav class="toc" aria-label="On this page">
+      <ul class="toc-list">
+        {solutions.map((s) => <li><a href={`#${s.id}`}>{s.title}</a></li>)}
+      </ul>
+    </nav>
+    <div>
+      {
+        solutions.map((s) => (
+          <article id={s.id} class="solution">
+            {s.image && (
+              <Picture
+                src={s.image.src}
+                alt={s.image.alt}
+                formats={['avif']} fallbackFormat="webp"
+                widths={[480, 800, 1200, 1600]}
+                sizes="(min-width: 64rem) 56vw, 92vw"
+              />
+            )}
+            <h2>{s.title}</h2>
+            <p class="lead">{s.situation}</p>
+            <div class="cols">
+              <div>
+                <h3>What we do</h3>
+                <ul>
+                  {s.work.map((w) => (
+                    <li>{w}</li>
+                  ))}
+                </ul>
+              </div>
+              <div>
+                <h3>What changes</h3>
+                <p>{s.result}</p>
+                <a href={`/contact/?topic=${s.id}`}>
+                  Talk to us<span class="sr-only"> about {s.title}</span>
+                </a>
+              </div>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+
+  <Process />
+  <Cta
+    title="Told it is “not supported”?"
+    text="That usually describes the standard product. Tell us what you need it to do, and we will check what the platform really allows."
+  />
+</Base>
+
+<style>
+  .layout {
+    display: grid;
+    gap: 3rem clamp(3rem, 7vw, 7rem);
+  }
+  .toc {
+    display: none;
+  }
+  .solution {
+    padding-bottom: clamp(4rem, 7vw, 7rem);
+  }
+  .solution:last-child {
+    padding-bottom: 0;
+  }
+  .solution img {
+    width: 100%;
+    aspect-ratio: 2 / 1;
+    object-fit: cover;
+    border-radius: var(--radius-media);
+    margin-bottom: 2.25rem;
+  }
+  h2 {
+    font-size: clamp(1.75rem, 1.4rem + 1.5vw, 2.75rem);
+  }
+  .lead {
+    margin-top: 1.125rem;
+    max-width: 42rem;
+  }
+  .cols {
+    display: grid;
+    gap: 1.75rem clamp(2rem, 4vw, 4rem);
+    margin-top: 2rem;
+  }
+  h3 {
+    font-size: 1.0625rem;
+    letter-spacing: 0;
+    line-height: 1.4;
+    margin-bottom: 0.5rem;
+  }
+  .cols ul {
+    margin: 0;
+    padding-left: 1.125rem;
+  }
+  .cols li {
+    margin-bottom: 0.375rem;
+  }
+  .cols li::marker {
+    color: var(--line);
+  }
+  .cols a {
+    display: inline-block;
+    margin-top: 0.75rem;
+    font-weight: 600;
+  }
+  @media (min-width: 40rem) {
+    .cols {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  @media (min-width: 64rem) {
+    .layout {
+      grid-template-columns: 15rem minmax(0, 1fr);
+    }
+    .toc {
+      display: block;
+    }
+    .toc-list {
+      position: sticky;
+      top: calc(var(--header) + 2.5rem);
+      box-shadow: inset 3px 0 var(--field-deep);
+    }
+    .toc a {
+      display: block;
+      padding: 0.5rem 0 0.5rem 1.25rem;
+      color: var(--ink-soft);
+      font-size: var(--text-sm);
+      font-weight: 500;
+      line-height: 1.35;
+      text-decoration: none;
+    }
+    .toc a:hover,
+    .toc a[aria-current] {
+      box-shadow: inset 3px 0 var(--line);
+      color: var(--ink);
+    }
+  }
+</style>
+
+<script>
+  const links = new Map([...document.querySelectorAll<HTMLAnchorElement>('.toc a')].map((a) => [a.hash.slice(1), a]));
+  const io = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        links.forEach((a, id) => {
+          if (id === e.target.id) a.setAttribute('aria-current', 'true');
+          else a.removeAttribute('aria-current');
+        });
+      }
+    },
+    { rootMargin: '-25% 0px -65%' },
+  );
+  document.querySelectorAll('.solution').forEach((s) => io.observe(s));
+</script>
