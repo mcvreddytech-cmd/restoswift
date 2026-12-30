@@ -1,0 +1,306 @@
+---
+import { site } from '../data/site';
+import { solutions } from '../data/solutions';
+
+const endpoint = import.meta.env.PUBLIC_FORM_ENDPOINT ?? '';
+---
+
+<form class="form" novalidate method="post" action={endpoint || undefined} data-endpoint={endpoint} data-email={site.email}>
+  <div class="field">
+    <label for="name">Your name</label>
+    <input id="name" name="name" autocomplete="name" required aria-describedby="name-error" data-missing="Enter your name." />
+    <p class="error" id="name-error" hidden></p>
+  </div>
+  <div class="field">
+    <label for="email">Work email</label>
+    <input id="email" name="email" type="email" autocomplete="email" required aria-describedby="email-error" data-missing="Enter your email address." data-invalid="Enter an email address like name@company.com." />
+    <p class="error" id="email-error" hidden></p>
+  </div>
+  <div class="field">
+    <label for="company">Company or restaurant <span>(optional)</span></label>
+    <input id="company" name="company" autocomplete="organization" />
+  </div>
+  <div class="field">
+    <label for="phone">Phone <span>(optional)</span></label>
+    <input id="phone" name="phone" type="tel" autocomplete="tel" />
+  </div>
+  <div class="field full">
+    <label for="need">What do you need help with?</label>
+    <select id="need" name="need" required aria-describedby="need-error" data-missing="Choose the closest option.">
+      <option value="">Choose one</option>
+      {solutions.map((s) => <option value={s.title} data-id={s.id}>{s.title}</option>)}
+      <option value="Technology partnership">Technology partnership</option>
+      <option value="Something else">Something else</option>
+    </select>
+    <p class="error" id="need-error" hidden></p>
+  </div>
+  <div class="field full">
+    <label for="systems">Systems you use today <span>(optional)</span></label>
+    <input id="systems" name="systems" aria-describedby="systems-hint" />
+    <p class="hint" id="systems-hint">For example your POS, delivery platforms, loyalty program or ERP.</p>
+  </div>
+  <div class="field full">
+    <label for="message">What is not working, or not possible, today?</label>
+    <textarea id="message" name="message" rows="6" required aria-describedby="message-error" data-missing="Tell us a little about the problem."></textarea>
+    <p class="error" id="message-error" hidden></p>
+  </div>
+  <div class="trap" aria-hidden="true">
+    <label for="website">Leave this empty</label>
+    <input id="website" name="website" tabindex="-1" autocomplete="off" />
+  </div>
+  <div class="full end">
+    <button class="btn" type="submit">{endpoint ? 'Send message' : 'Prepare email'}</button>
+    <p class="hint">
+      {
+        endpoint
+          ? 'We use these details only to reply to you.'
+          : 'This opens a draft in your email app. Nothing is sent until you send it.'
+      }
+    </p>
+  </div>
+  <div class="status full" role="status" tabindex="-1">
+    <div class="note" data-status="draft" hidden>
+      <h2>Your draft is ready to send</h2>
+      <p>
+        It should have opened in your email app, addressed to {site.email}. <strong>Nothing has been sent yet.</strong>
+        If no app opened, copy the message and email it to us.
+      </p>
+      <button class="btn btn-quiet copy" type="button">Copy the message</button>
+    </div>
+    <div class="note" data-status="sent" hidden>
+      <h2>Message sent</h2>
+      <p>Thank you. We have your details and will reply by email.</p>
+    </div>
+    <div class="note bad" data-status="failed" hidden>
+      <h2>Your message was not sent</h2>
+      <p>
+        Something went wrong on the way. Your text is still here, so you can try again, or email us at
+        <a href={`mailto:${site.email}`}>{site.email}</a>.
+      </p>
+    </div>
+  </div>
+  <noscript>
+    <p class="full">This form needs JavaScript. Please email <a href={`mailto:${site.email}`}>{site.email}</a> instead.</p>
+  </noscript>
+</form>
+
+<style>
+  .form {
+    display: grid;
+    gap: 1.5rem;
+    align-content: start;
+  }
+  label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+    font-size: 1rem;
+  }
+  label span {
+    color: var(--ink-soft);
+    font-weight: 400;
+  }
+  input,
+  select,
+  textarea {
+    display: block;
+    width: 100%;
+    min-height: 3.25rem;
+    padding: 0.75rem 1rem;
+    border: 1.5px solid #75859c;
+    border-radius: var(--radius);
+    background-color: var(--white);
+  }
+  textarea {
+    resize: vertical;
+  }
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline-offset: 1px;
+    border-radius: var(--radius);
+  }
+  [aria-invalid='true'] {
+    border-color: var(--error);
+    box-shadow: 0 0 0 1px var(--error);
+  }
+  .error {
+    margin-top: 0.5rem;
+    color: var(--error);
+    font-weight: 500;
+    font-size: var(--text-sm);
+  }
+  .hint {
+    margin-top: 0.5rem;
+    color: var(--ink-soft);
+    font-size: var(--text-sm);
+  }
+  .trap {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .end {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.5rem;
+  }
+  .end .hint {
+    flex: 1 1 16rem;
+    margin: 0;
+  }
+  .status:focus {
+    outline: none;
+  }
+  .note {
+    padding: 1.5rem 1.75rem;
+    border-radius: var(--radius-media);
+    background: var(--field);
+  }
+  .note h2 {
+    font-size: var(--h4);
+    letter-spacing: -0.015em;
+    margin-bottom: 0.5rem;
+  }
+  .note .btn {
+    margin-top: 1.25rem;
+  }
+  .bad {
+    background: #fcefee;
+  }
+  .btn[disabled] {
+    opacity: 0.6;
+    cursor: progress;
+  }
+  @media (min-width: 40rem) {
+    .form {
+      grid-template-columns: 1fr 1fr;
+    }
+    .full {
+      grid-column: 1 / -1;
+    }
+  }
+</style>
+
+<script>
+  type Control = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
+
+  const form = document.querySelector<HTMLFormElement>('.form');
+
+  if (form) {
+    const endpoint = form.dataset['endpoint'] ?? '';
+    const email = form.dataset['email'] ?? '';
+    const status = form.querySelector<HTMLElement>('.status');
+    const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+    const copy = form.querySelector<HTMLButtonElement>('.copy');
+    const required = [...form.querySelectorAll<Control>('[required]')];
+
+    const validate = (control: Control): boolean => {
+      const empty = control.value.trim() === '';
+      const ok = !empty && control.validity.valid;
+      const error = document.getElementById(`${control.id}-error`);
+      control.setAttribute('aria-invalid', String(!ok));
+      if (error) {
+        error.hidden = ok;
+        error.textContent = ok ? '' : ((empty ? control.dataset['missing'] : control.dataset['invalid']) ?? 'Check this field.');
+      }
+      return ok;
+    };
+
+    const show = (name: string) => {
+      form.querySelectorAll<HTMLElement>('[data-status]').forEach((n) => (n.hidden = n.dataset['status'] !== name));
+      status?.focus();
+    };
+
+    const values = () => {
+      const data = new FormData(form);
+      const get = (k: string) => String(data.get(k) ?? '').trim();
+      return {
+        name: get('name'),
+        email: get('email'),
+        company: get('company'),
+        phone: get('phone'),
+        need: get('need'),
+        systems: get('systems'),
+        message: get('message'),
+        website: get('website'),
+      };
+    };
+
+    const asText = () => {
+      const v = values();
+      const details = [
+        `Name: ${v.name}`,
+        `Email: ${v.email}`,
+        v.company && `Company: ${v.company}`,
+        v.phone && `Phone: ${v.phone}`,
+        `Help needed: ${v.need}`,
+        v.systems && `Systems in use: ${v.systems}`,
+      ].filter(Boolean);
+      return `${v.message}\n\n${details.join('\n')}`;
+    };
+
+    // Links such as /contact/?topic=loyalty arrive with the right option chosen.
+    const topic = new URLSearchParams(location.search).get('topic');
+    const option = [...form.querySelectorAll<HTMLOptionElement>('option[data-id]')].find((o) => o.dataset['id'] === topic);
+    if (option) option.selected = true;
+
+    // Fields are only re-checked while typing once a submit has flagged them.
+    required.forEach((c) =>
+      c.addEventListener('input', () => {
+        if (c.getAttribute('aria-invalid') === 'true') validate(c);
+      }),
+    );
+
+    copy?.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(asText());
+        copy.textContent = 'Copied';
+      } catch {
+        copy.textContent = 'Copying is blocked by your browser';
+      }
+      setTimeout(() => (copy.textContent = 'Copy the message'), 2500);
+    });
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const invalid = required.filter((c) => !validate(c));
+      if (invalid.length > 0) {
+        invalid[0]?.focus();
+        return;
+      }
+
+      const { website, ...payload } = values();
+      if (!endpoint) {
+        const subject = `Integration enquiry: ${payload.need}`;
+        location.href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(asText())}`;
+        show('draft');
+        return;
+      }
+
+      // A filled honeypot means a bot. Do not send it, and do not claim that it was sent.
+      if (website) {
+        show('failed');
+        return;
+      }
+      if (submit) submit.disabled = true;
+      try {
+        const response = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        if (!response.ok) throw new Error(String(response.status));
+        form.reset();
+        show('sent');
+      } catch {
+        show('failed');
+      } finally {
+        if (submit) submit.disabled = false;
+      }
+    });
+  }
+</script>

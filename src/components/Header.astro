@@ -1,0 +1,155 @@
+---
+import { Picture } from 'astro:assets';
+import logo from '../assets/brand/logo.webp';
+import { site } from '../data/site';
+
+const path = Astro.url.pathname;
+---
+
+<header class="header">
+  <div class="wrap bar">
+    <a class="logo" href="/" aria-label="RestoSwift Solutions, home">
+      <Picture src={logo} formats={[]} fallbackFormat="webp" alt="" widths={[200, 400, 600]} sizes="200px" loading="eager" />
+    </a>
+    <button class="toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+      <span class="toggle-label">Menu</span>
+      <svg width="22" height="14" viewBox="0 0 22 14" aria-hidden="true">
+        <path d="M1 2h20M1 12h20" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+      </svg>
+    </button>
+    <nav id="site-nav" class="nav" aria-label="Main">
+      {
+        site.nav.map((item) => (
+          <a href={item.href} aria-current={path === item.href ? 'page' : undefined}>
+            {item.label}
+          </a>
+        ))
+      }
+      <a class="btn" href="/contact/" aria-current={path === '/contact/' ? 'page' : undefined}>Let’s connect</a>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: var(--white);
+    border-bottom: 1px solid var(--field-deep);
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: var(--header);
+  }
+  .logo img {
+    width: 12.25rem;
+    height: auto;
+  }
+  .nav {
+    display: flex;
+    align-items: center;
+    gap: clamp(1.25rem, 2.6vw, 2.5rem);
+  }
+  .nav a:not(.btn) {
+    padding-block: 0.625rem;
+    color: var(--ink);
+    font-weight: 500;
+    font-size: 1rem;
+    text-decoration: none;
+    box-shadow: inset 0 0 0 var(--line);
+    transition: box-shadow 0.2s;
+  }
+  .nav a:not(.btn):hover,
+  .nav a[aria-current]:not(.btn) {
+    box-shadow: inset 0 -3px 0 var(--line);
+  }
+  .nav .btn {
+    min-height: 2.875rem;
+    padding-block: 0.5rem;
+  }
+  .toggle {
+    display: none;
+  }
+
+  @media (max-width: 51.99rem) {
+    .logo img {
+      width: 10.5rem;
+    }
+    :global(.js) .toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.625rem;
+      min-height: 2.75rem;
+      padding: 0 0.25rem;
+      border: 0;
+      background: none;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .toggle path {
+      transition: transform 0.25s var(--ease);
+      transform-origin: center;
+    }
+    .toggle[aria-expanded='true'] path {
+      transform: scaleY(0.4);
+    }
+    /* Without JavaScript the links simply wrap under the logo. */
+    :global(html:not(.js)) .bar {
+      flex-wrap: wrap;
+      padding-block: 1rem;
+    }
+    :global(html:not(.js)) .nav {
+      flex-wrap: wrap;
+    }
+    :global(.js) .nav {
+      position: absolute;
+      inset: 100% 0 auto;
+      display: none;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0;
+      padding: 0.5rem var(--gutter) 1.75rem;
+      background: var(--white);
+      border-bottom: 1px solid var(--rule);
+      box-shadow: 0 1.5rem 2rem -1rem rgb(4 25 58 / 0.18);
+    }
+    :global(.js) .nav[data-open] {
+      display: flex;
+    }
+    :global(.js) .nav a:not(.btn) {
+      padding-block: 1rem;
+      border-bottom: 1px solid var(--field-deep);
+      font-size: 1.25rem;
+      font-weight: 600;
+    }
+    :global(.js) .nav .btn {
+      margin-top: 1.5rem;
+      min-height: 3.25rem;
+    }
+  }
+</style>
+
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>('.toggle');
+  const nav = document.getElementById('site-nav');
+
+  if (toggle && nav) {
+    const set = (open: boolean) => {
+      toggle.setAttribute('aria-expanded', String(open));
+      nav.toggleAttribute('data-open', open);
+    };
+    toggle.addEventListener('click', () => set(toggle.getAttribute('aria-expanded') !== 'true'));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && nav.hasAttribute('data-open')) {
+        set(false);
+        toggle.focus();
+      }
+    });
+    document.addEventListener('click', (e) => {
+      if (e.target instanceof Node && !toggle.contains(e.target) && !nav.contains(e.target)) set(false);
+    });
+  }
+</script>

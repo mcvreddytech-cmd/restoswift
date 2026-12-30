@@ -1,0 +1,104 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import AudienceRows from '../components/AudienceRows.astro';
+import Cta from '../components/Cta.astro';
+import dining from '../assets/film/dining.webp';
+import district from '../assets/film/district.webp';
+
+const restaurants = [
+  {
+    name: 'Restaurants and quick-service brands',
+    text: 'When the queue is the business, every order typed twice matters. We connect ordering, menu, loyalty and kitchen workflows so counter staff can work from one place.',
+    asks: ['Delivery orders in the POS', 'Menu changes that reach every channel', 'Order status guests can see'],
+  },
+  {
+    name: 'Chains and franchises',
+    text: 'The tenth location should be easier than the second. We build repeatable, configurable integrations and support the rollout, including sites that do not all look the same.',
+    asks: ['Consistent configuration across sites', 'Rollout checklists and environment testing', 'Room for local differences'],
+  },
+  {
+    name: 'Enterprise restaurant groups',
+    text: 'More brands and more systems mean more owners for every problem. We bring architecture, data ownership and root-cause analysis across the whole stack.',
+    asks: ['POS data in ERP and reporting', 'Clear ownership between vendors', 'Monitoring and incident support'],
+  },
+];
+const technology = [
+  {
+    name: 'POS providers',
+    text: 'Customers ask for features your roadmap has not reached. We design and build extensions on your supported frameworks and APIs.',
+    asks: ['Extension engineering', 'Customer-specific workflows', 'Implementation support'],
+  },
+  {
+    name: 'Ordering and delivery platforms',
+    text: 'Restaurants judge your product by how well it fits the systems on site. We deliver the integration work between the two.',
+    asks: ['Order and status flows', 'Menu and pricing data', 'End-to-end validation'],
+  },
+  {
+    name: 'Restaurant software and integration partners',
+    text: 'For loyalty, CRM, kitchen and analytics vendors, we add restaurant-specific integration capacity when a project needs it.',
+    asks: ['Specialist project capacity', 'API and webhook integration', 'Troubleshooting across systems'],
+  },
+];
+---
+
+<Base
+  title="For restaurant brands and tech vendors | RestoSwift Solutions"
+  description="RestoSwift works with restaurants, quick-service brands, chains, franchises and enterprise groups, and with the POS, delivery and software companies that serve them."
+>
+  <PageHero
+    title="From one counter to a whole brand."
+    lead="The size of the business changes. The problem rarely does: good systems that do not know about each other."
+    image={dining}
+    alt="An evening in a miniature restaurant, with guests at tables and staff at the counter"
+    position="50% 40%"
+  />
+
+  <section class="section" id="restaurants" aria-labelledby="r-title">
+    <div class="wrap">
+      <h2 id="r-title">Restaurant businesses</h2>
+      <AudienceRows items={restaurants} />
+    </div>
+  </section>
+
+  <Picture
+    class="band"
+    src={district}
+    formats={['avif']} fallbackFormat="webp"
+    alt="A miniature city at night, one lit restaurant at its center and a blue line running through the streets"
+    widths={[640, 1100, 1600, 1920]}
+    sizes="100vw"
+  />
+
+  <section class="section" id="technology" aria-labelledby="t-title">
+    <div class="wrap">
+      <h2 id="t-title">Technology companies</h2>
+      <AudienceRows items={technology} />
+      <p class="note">
+        RestoSwift is an independent company. Working with a platform does not imply certification or endorsement by its
+        vendor.
+      </p>
+    </div>
+  </section>
+  <Cta title="Recognize the problem?" text="Tell us which systems you run and where they fall short. A few lines are enough to start." />
+</Base>
+
+<style>
+  .band {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    max-height: 40rem;
+    object-fit: cover;
+  }
+  .note {
+    margin-top: 2rem;
+    color: var(--ink-soft);
+    font-size: var(--text-sm);
+  }
+  @media (min-width: 40rem) {
+    .band {
+      aspect-ratio: 21 / 9;
+    }
+  }
+</style>

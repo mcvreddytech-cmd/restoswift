@@ -1,0 +1,127 @@
+---
+import { Picture } from 'astro:assets';
+import logo from '../assets/brand/logo-full.webp';
+import { site } from '../data/site';
+import { solutions } from '../data/solutions';
+
+const year = new Date().getFullYear();
+---
+
+{/* Set like the film's closing frame: logo on a light field, then the motto. */}
+<footer class="footer">
+  <div class="wrap">
+    <div class="top">
+      <div class="end-frame">
+        <a href="/" aria-label="RestoSwift Solutions, home">
+          <Picture src={logo} formats={[]} fallbackFormat="webp" alt="" widths={[380, 760, 1140]} sizes="380px" />
+        </a>
+        <p class="motto">
+          {
+            site.motto.map((m) => (
+              <span>
+                <b>{m.verb}</b> {m.rest}
+              </span>
+            ))
+          }
+        </p>
+      </div>
+      <nav aria-label="Solutions">
+        <h2>Solutions</h2>
+        <ul class="links">
+          {solutions.map((s) => <li><a href={`/solutions/#${s.id}`}>{s.title}</a></li>)}
+        </ul>
+      </nav>
+      <nav aria-label="Company">
+        <h2>Company</h2>
+        <ul class="links">
+          {site.nav.slice(1).map((n) => <li><a href={n.href}>{n.label}</a></li>)}
+          <li><a href="/contact/">Contact</a></li>
+          <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="legal">
+      <p>© {year} {site.name}. All rights reserved.</p>
+      <p>
+        Diagrams and film scenes on this site are conceptual. Every integration depends on platform access, technical
+        feasibility and any partner agreements that apply.
+      </p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    background: var(--field);
+    padding-block: clamp(4rem, 7vw, 6.5rem) 2.5rem;
+  }
+  .top {
+    display: grid;
+    gap: 3rem clamp(2rem, 5vw, 5rem);
+  }
+  .end-frame img {
+    width: min(100%, 23.75rem);
+  }
+  .motto {
+    margin-top: 2rem;
+    font-weight: 600;
+    font-size: var(--h4);
+    line-height: 1.55;
+    letter-spacing: -0.015em;
+  }
+  .motto span {
+    display: block;
+  }
+  .motto b {
+    font-weight: inherit;
+    color: var(--blue);
+  }
+  h2 {
+    font-size: 1rem;
+    letter-spacing: 0;
+    margin-bottom: 0.75rem;
+  }
+  .links a {
+    display: inline-block;
+    padding-block: 0.3125rem;
+    color: var(--ink-soft);
+    font-size: var(--text-sm);
+    text-decoration: none;
+  }
+  .links a:hover {
+    color: var(--blue);
+    text-decoration: underline;
+  }
+  .legal {
+    display: grid;
+    gap: 0.75rem 3rem;
+    margin-top: clamp(3rem, 6vw, 5rem);
+    padding-top: 1.75rem;
+    border-top: 1px solid var(--rule);
+    color: var(--ink-soft);
+    font-size: 0.875rem;
+  }
+  .legal p:last-child {
+    max-width: 44rem;
+  }
+  @media (min-width: 40rem) {
+    .top {
+      grid-template-columns: 1fr 1fr;
+    }
+    .end-frame {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (min-width: 64rem) {
+    .top {
+      grid-template-columns: 1fr auto auto;
+    }
+    .end-frame {
+      grid-column: auto;
+    }
+    .legal {
+      grid-template-columns: auto auto;
+      justify-content: space-between;
+    }
+  }
+</style>

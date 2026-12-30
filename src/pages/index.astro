@@ -1,0 +1,51 @@
+---
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import Fragmented from '../components/Fragmented.astro';
+import Ecosystem from '../components/Ecosystem.astro';
+import Simplify from '../components/Simplify.astro';
+import Growth from '../components/Growth.astro';
+import SolutionsIndex from '../components/SolutionsIndex.astro';
+import Audiences from '../components/Audiences.astro';
+import Film from '../components/Film.astro';
+import Why from '../components/Why.astro';
+import Cta from '../components/Cta.astro';
+import { site } from '../data/site';
+
+const url = Astro.site?.href ?? '';
+const jsonLd = [
+  { '@type': 'WebSite', '@id': `${url}#website`, url, name: site.name, publisher: { '@id': `${url}#organization` } },
+];
+---
+
+<Base
+  title="RestoSwift Solutions | Restaurant technology, better connected"
+  description="RestoSwift connects POS, ordering, delivery, loyalty, CRM and kitchen systems for restaurant brands, chains and restaurant technology companies."
+  jsonLd={jsonLd}
+>
+  {/* The previous one-page site used these anchors. Send old links to their new home. */}
+  <script is:inline slot="head">
+    (function () {
+      const moved = {
+        '#services': '/solutions/',
+        '#solutions': '/solutions/',
+        '#testimonials': '/solutions/',
+        '#process': '/solutions/#process-title',
+        '#industries': '/who-we-serve/',
+        '#why': '/about/',
+        '#contact': '/contact/',
+      };
+      if (moved[location.hash]) location.replace(moved[location.hash]);
+    })();
+  </script>
+  <Hero />
+  <Fragmented />
+  <Ecosystem />
+  <Simplify />
+  <Growth />
+  <SolutionsIndex />
+  <Audiences />
+  <Film />
+  <Why />
+  <Cta />
+</Base>

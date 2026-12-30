@@ -1,0 +1,118 @@
+---
+import { getImage } from 'astro:assets';
+import still from '../assets/film/delivery.webp';
+
+const poster = await getImage({ src: still, width: 1600, height: 900, fit: 'cover', format: 'webp', quality: 78 });
+---
+
+<section class="section" id="film" aria-labelledby="film-title">
+  <div class="wrap">
+    <div class="head">
+      <h2 id="film-title">The whole idea in thirty seconds.</h2>
+      <p class="lead">
+        We built a miniature restaurant world to show what disconnected technology looks like, and what one line can do
+        about it.
+      </p>
+    </div>
+    <figure>
+      <div class="player">
+        <video controls playsinline preload="none" poster={poster.src} width="1920" height="1080" aria-label="RestoSwift Solutions promotional film, 30 seconds">
+          <source src="/media/restoswift-promo-720.mp4" type="video/mp4" media="(max-width: 48rem)" />
+          <source src="/media/restoswift-promo-1080.mp4" type="video/mp4" />
+          <track kind="captions" src="/media/restoswift-promo.en.vtt" srclang="en" label="English" default />
+          <a href="/media/restoswift-promo-720.mp4">Download the film (MP4)</a>
+        </video>
+        <button class="play" type="button">
+          <svg width="26" height="30" viewBox="0 0 26 30" aria-hidden="true">
+            <path d="M2 2.5v25L24 15z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"></path>
+          </svg>
+          <span>Play the film</span>
+        </button>
+      </div>
+      <figcaption>
+        With sound and captions. The restaurants, people and screens are fictional, and the voice is synthetic.
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<style>
+  .head {
+    display: grid;
+    gap: 1.5rem clamp(2rem, 6vw, 6rem);
+    align-items: end;
+  }
+  figure {
+    margin-top: clamp(2.5rem, 4vw, 4rem);
+  }
+  .player {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--radius-media);
+    background: var(--night);
+  }
+  video {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+  }
+  .play {
+    position: absolute;
+    left: clamp(1rem, 3vw, 2.5rem);
+    bottom: clamp(1rem, 3vw, 2.5rem);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.875rem;
+    min-height: 3.5rem;
+    padding: 0.75rem 1.75rem 0.75rem 1.5rem;
+    border: 0;
+    border-radius: 999px;
+    background: var(--white);
+    color: var(--ink);
+    font-weight: 600;
+    font-size: 1.0625rem;
+    cursor: pointer;
+    transition: color 0.2s;
+  }
+  .play svg {
+    width: 1.125rem;
+    color: var(--blue);
+  }
+  .play:hover {
+    color: var(--blue);
+  }
+  .play:focus-visible {
+    border-radius: 999px;
+  }
+  :global(html:not(.js)) .play {
+    display: none;
+  }
+  figcaption {
+    margin-top: 1rem;
+    color: var(--ink-soft);
+    font-size: var(--text-sm);
+  }
+  @media (min-width: 56rem) {
+    .head {
+      grid-template-columns: 1fr minmax(0, 31rem);
+    }
+  }
+</style>
+
+<script>
+  const player = document.querySelector<HTMLElement>('.player');
+  const video = player?.querySelector('video');
+  const play = player?.querySelector<HTMLButtonElement>('.play');
+
+  if (video && play) {
+    // The large button stands in for the native controls until playback begins.
+    video.controls = false;
+    const reveal = () => {
+      video.controls = true;
+      play.hidden = true;
+    };
+    video.addEventListener('play', reveal, { once: true });
+    play.addEventListener('click', () => {
+      video.play().then(() => video.focus(), reveal);
+    });
+  }
+</script>

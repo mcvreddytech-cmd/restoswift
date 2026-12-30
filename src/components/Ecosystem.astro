@@ -1,0 +1,415 @@
+---
+import { Image, Picture } from 'astro:assets';
+import { systems } from '../data/systems';
+
+/* Window onto the film's overhead shot. */
+const VB = { x: 590, y: 30, w: 740, h: 1026 };
+const pct = (v: number, of: number) => `${((v / of) * 100).toFixed(3)}%`;
+const at = (id: string) => {
+  const s = systems.find((n) => n.id === id);
+  if (!s) throw new Error(`Unknown system ${id}`);
+  return `${s.x} ${s.y}`;
+};
+const arc = (ids: string[], sweep: 0 | 1) =>
+  ids.map((id, i) => (i === 0 ? `M${at(id)}` : `A216 216 0 0 ${sweep} ${at(id)}`)).join('');
+
+/* Both halves start at the restaurant, so the connection spreads outward from it. */
+const upper = arc(['restaurant', 'crm', 'loyalty', 'delivery', 'pos'], 1);
+const lower = arc(['restaurant', 'kitchen', 'ordering', 'locations', 'enterprise'], 1);
+const first = 'restaurant';
+const hub = systems.findIndex((s) => s.id === first);
+---
+
+<section class="eco section" id="connecting" aria-labelledby="eco-title" data-state="connected">
+  <div class="wrap grid">
+    <div class="intro">
+      <h2 class="promise" id="eco-title"><span>Connecting</span> Restaurant Technology.</h2>
+      <p class="lead">
+        Nine plates, one line. Select any system to see what it is like on its own, and what changes when it is
+        connected.
+      </p>
+      <fieldset class="switch">
+        <legend class="sr-only">Show the systems</legend>
+        <label><input type="radio" name="eco-state" value="separate" /><span>Separate</span></label>
+        <label><input type="radio" name="eco-state" value="connected" checked /><span>Connected</span></label>
+      </fieldset>
+    </div>
+
+    <div class="map">
+      <svg viewBox={`${VB.x} ${VB.y} ${VB.w} ${VB.h}`} aria-hidden="true">
+        <g class="broken">
+          <path d={upper} pathLength="100"></path>
+          <path d={lower} pathLength="100"></path>
+        </g>
+        {
+          [upper, lower].map((d) => (
+            <g class="bridge">
+              <path class="deck" d={d} pathLength="100" />
+              <path class="line" d={d} pathLength="100" />
+              <path class="pulse" d={d} pathLength="100" />
+            </g>
+          ))
+        }
+      </svg>
+      <ul class="plates">
+        {
+          systems.map((s, i) => (
+            <li
+              class={`plate ${s.side}`}
+              style={{
+                left: pct(s.x - s.r - VB.x, VB.w),
+                top: pct(s.y - s.r - VB.y, VB.h),
+                width: pct(s.r * 2, VB.w),
+                '--dx': `${s.drift[0]}%`,
+                '--dy': `${s.drift[1]}%`,
+                '--delay': `${Math.abs(i - hub) * 0.22}s`,
+              }}
+            >
+              <button type="button" aria-pressed={s.id === first ? 'true' : 'false'} aria-controls="eco-detail" data-system={s.id}>
+                <Image src={s.plate} alt="" width={s.id === first ? 520 : 320} height={s.id === first ? 520 : 320} />
+                <span class="name">{s.name}</span>
+              </button>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <div class="detail" id="eco-detail" aria-live="polite">
+      {
+        systems.map((s) => (
+          <article data-panel={s.id} hidden={s.id !== first}>
+            <Picture src={s.scene} formats={['avif']} fallbackFormat="webp" alt="" widths={[420, 640, 900]} sizes="(min-width: 80rem) 30rem, 92vw" />
+            <h3>{s.name}</h3>
+            <p class="when-separate">
+              <b>On its own</b>
+              {s.alone}
+            </p>
+            <p class="when-connected">
+              <b>Connected</b>
+              {s.connected}
+            </p>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .eco {
+    background: var(--field);
+    overflow: hidden;
+  }
+  .grid {
+    display: grid;
+    gap: 2.5rem;
+  }
+  .intro .lead {
+    margin-top: 1.5rem;
+    max-width: 32rem;
+  }
+
+  .switch {
+    display: inline-flex;
+    margin: 2rem 0 0;
+    padding: 0.25rem;
+    border: 1.5px solid var(--rule);
+    border-radius: 999px;
+    background: var(--white);
+  }
+  :global(html:not(.js)) .switch {
+    display: none;
+  }
+  .switch label {
+    position: relative;
+    cursor: pointer;
+  }
+  .switch input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .switch span {
+    display: block;
+    padding: 0.625rem 1.375rem;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 1rem;
+    transition:
+      background-color 0.25s,
+      color 0.25s;
+  }
+  .switch input:checked + span {
+    background: var(--ink);
+    color: var(--white);
+  }
+  .switch input:focus-visible + span {
+    outline: 3px solid var(--line);
+    outline-offset: 3px;
+  }
+
+  .map {
+    position: relative;
+    width: min(72%, 38rem);
+    margin-inline: auto;
+  }
+  .map svg {
+    width: 100%;
+    overflow: visible;
+  }
+  .map path {
+    fill: none;
+    stroke-linecap: butt;
+  }
+  .bridge path {
+    stroke-dasharray: 100;
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 1.3s cubic-bezier(0.45, 0, 0.35, 1);
+  }
+  .deck {
+    stroke: var(--plate);
+    stroke-width: 26;
+    filter: drop-shadow(0 7px 7px rgb(4 25 58 / 0.2));
+  }
+  .line {
+    stroke: var(--line);
+    stroke-width: 6;
+  }
+  .bridge .pulse {
+    stroke: var(--ink);
+    stroke-width: 11;
+    stroke-linecap: round;
+    stroke-dasharray: 1.4 98.6;
+    stroke-dashoffset: 1.4;
+    transition: opacity 0.4s;
+    animation: run 5s linear infinite paused;
+  }
+  .map:global(.in-view) .pulse {
+    animation-play-state: running;
+  }
+  @keyframes run {
+    to {
+      stroke-dashoffset: -98.6;
+    }
+  }
+  /* Signals that set off and stop halfway. */
+  .broken path {
+    stroke: #8b98ab;
+    stroke-width: 5;
+    stroke-linecap: round;
+    stroke-dasharray: 0.01 2.1;
+    opacity: 0;
+    transition: opacity 0.5s;
+  }
+  [data-state='separate'] .broken path {
+    opacity: 0.75;
+  }
+  [data-state='separate'] .deck,
+  [data-state='separate'] .line {
+    stroke-dashoffset: 100;
+  }
+  [data-state='separate'] .pulse {
+    opacity: 0;
+  }
+
+  .plate {
+    position: absolute;
+    transition: translate 0.9s var(--ease) var(--delay);
+  }
+  .plate button {
+    position: relative;
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    cursor: pointer;
+  }
+  .plate img {
+    width: 100%;
+    border-radius: 50%;
+    box-shadow: 0 0.9rem 1.5rem -0.5rem rgb(4 25 58 / 0.42);
+    transition:
+      filter 0.9s ease var(--delay),
+      scale 0.35s var(--ease);
+  }
+  .plate button:hover img {
+    scale: 1.05;
+  }
+  .plate button:focus-visible {
+    outline-offset: 5px;
+    border-radius: 50%;
+  }
+  .plate button[aria-pressed='true'] img {
+    outline: 3px solid var(--line);
+    outline-offset: 5px;
+  }
+  .name {
+    position: absolute;
+    font-weight: 600;
+    font-size: clamp(0.75rem, 0.55rem + 0.7vw, 1rem);
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+  .plate button[aria-pressed='true'] .name {
+    color: var(--blue);
+  }
+  .top .name {
+    left: 50%;
+    bottom: calc(100% + 0.6rem);
+    translate: -50% 0;
+  }
+  .right .name,
+  .left .name {
+    top: 50%;
+    width: min-content;
+    min-width: 3.9rem;
+    white-space: normal;
+    translate: 0 -50%;
+  }
+  .right .name {
+    left: calc(100% + 0.4rem);
+    text-align: left;
+  }
+  .left .name {
+    right: calc(100% + 0.4rem);
+    text-align: right;
+  }
+  [data-state='separate'] .plate {
+    translate: calc(var(--dx) * var(--spread, 0.4)) calc(var(--dy) * var(--spread, 0.4));
+    transition-delay: 0s;
+  }
+  [data-state='separate'] .plate img {
+    filter: grayscale(1) brightness(0.82) contrast(1.05);
+    transition-delay: 0s;
+  }
+
+  .detail :global(picture) {
+    display: block;
+  }
+  .detail img {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: var(--radius-media);
+    transition: filter 0.6s;
+  }
+  .detail h3 {
+    margin-block: 1.5rem 0.625rem;
+  }
+  .detail p {
+    color: var(--ink-soft);
+    max-width: 34rem;
+  }
+  .detail b {
+    display: block;
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .when-connected b {
+    color: var(--blue);
+  }
+  [data-state='separate'] .detail img {
+    filter: grayscale(0.9) brightness(0.85);
+  }
+  [data-state='separate'] .when-connected,
+  [data-state='connected'] .when-separate {
+    display: none;
+  }
+
+  @media (min-width: 48rem) {
+    .plate {
+      --spread: 1;
+    }
+    .right .name,
+    .left .name {
+      width: auto;
+      white-space: nowrap;
+    }
+    .right .name {
+      left: calc(100% + 0.9rem);
+    }
+    .left .name {
+      right: calc(100% + 0.9rem);
+    }
+  }
+  @media (min-width: 48rem) and (max-width: 79.99rem) {
+    .detail article {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: auto auto 1fr;
+      column-gap: 2.5rem;
+    }
+    .detail :global(picture) {
+      grid-row: 1 / 4;
+    }
+    .detail h3 {
+      margin-top: 0;
+    }
+  }
+  @media (min-width: 80rem) {
+    .grid {
+      grid-template-columns: minmax(0, 27rem) minmax(0, 1fr);
+      grid-template-rows: auto 1fr;
+      column-gap: clamp(9rem, 14vw, 14rem);
+    }
+    .map {
+      grid-area: 1 / 2 / 3 / 3;
+      align-self: center;
+      margin-inline: 0 auto;
+      /* Leaves room for the labels on the right-hand side. */
+      width: min(100% - 5rem, 38rem);
+    }
+    .detail {
+      grid-area: 2 / 1;
+      min-height: 27rem;
+    }
+  }
+</style>
+
+<script>
+  import { onFirstView, prefersReducedMotion, trackVisibility } from '../scripts/motion';
+
+  const section = document.querySelector<HTMLElement>('.eco');
+  const map = section?.querySelector<HTMLElement>('.map');
+
+  if (section && map) {
+    const radios = section.querySelectorAll<HTMLInputElement>('input[name="eco-state"]');
+    const buttons = section.querySelectorAll<HTMLButtonElement>('[data-system]');
+    const panels = section.querySelectorAll<HTMLElement>('[data-panel]');
+    let touched = false;
+
+    const setState = (state: string) => {
+      section.dataset['state'] = state;
+      radios.forEach((r) => (r.checked = r.value === state));
+    };
+
+    radios.forEach((r) => {
+      // Choosing the state that is already showing fires no change event, but it is still a choice.
+      r.addEventListener('click', () => (touched = true));
+      r.addEventListener('change', () => {
+        touched = true;
+        setState(r.value);
+      });
+    });
+
+    buttons.forEach((b) =>
+      b.addEventListener('click', () => {
+        buttons.forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+        panels.forEach((p) => (p.hidden = p.dataset['panel'] !== b.dataset['system']));
+      }),
+    );
+
+    trackVisibility(map);
+
+    // Start apart, then connect once the visitor can see it happen.
+    if (!prefersReducedMotion()) {
+      setState('separate');
+      onFirstView(map, () => setTimeout(() => !touched && setState('connected'), 900), 0.45);
+    }
+  }
+</script>

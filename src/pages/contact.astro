@@ -1,0 +1,99 @@
+---
+import Base from '../layouts/Base.astro';
+import ContactForm from '../components/ContactForm.astro';
+import { site } from '../data/site';
+
+const steps = [
+  { title: 'We read it properly', text: 'Your message goes to people who work on restaurant integrations.' },
+  { title: 'We talk it through', text: 'A conversation about the operation, the systems involved and any constraints.' },
+  { title: 'You get a direction', text: 'What looks possible, what needs checking with a platform, and a sensible first step.' },
+];
+---
+
+<Base
+  title="Contact RestoSwift Solutions | Discuss your integration needs"
+  description="Tell RestoSwift about the systems you run and what is not connected today. Use the form or email hello@restoswift.in."
+>
+  <div class="wrap page">
+    <div class="intro">
+      <h1>Let’s connect.</h1>
+      <p class="lead">Tell us what is not working together. You do not need a specification, only the problem.</p>
+      <p class="email"><a href={`mailto:${site.email}`}>{site.email}</a></p>
+      <h2>What happens next</h2>
+      <ol class="steps">
+        {
+          steps.map((s) => (
+            <li>
+              <h3>{s.title}</h3>
+              <p>{s.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+    <ContactForm />
+  </div>
+</Base>
+
+<style>
+  .page {
+    display: grid;
+    gap: 3.5rem clamp(3rem, 8vw, 8rem);
+    padding-block: clamp(3.5rem, 7vw, 7rem) var(--section);
+  }
+  .lead {
+    margin-top: 1.5rem;
+    max-width: 30rem;
+  }
+  .email {
+    margin-top: 1.5rem;
+    font-size: var(--h4);
+    font-weight: 600;
+  }
+  h2 {
+    margin-top: clamp(2.5rem, 5vw, 4.5rem);
+    font-size: var(--h4);
+    letter-spacing: -0.015em;
+  }
+  .steps {
+    margin-top: 1.5rem;
+  }
+  .steps li {
+    position: relative;
+    padding: 0 0 1.75rem 2.5rem;
+  }
+  .steps li::before {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    left: 0;
+    top: 0.25rem;
+    width: 1.125rem;
+    height: 1.125rem;
+    border-radius: 50%;
+    background: var(--white);
+    border: 3px solid var(--line);
+  }
+  .steps li:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: calc(0.5625rem - 1.5px);
+    top: 1.25rem;
+    bottom: -0.25rem;
+    width: 3px;
+    background: var(--line);
+  }
+  .steps h3 {
+    font-size: 1.0625rem;
+    letter-spacing: 0;
+    line-height: 1.5;
+  }
+  .steps p {
+    color: var(--ink-soft);
+  }
+  @media (min-width: 64rem) {
+    .page {
+      grid-template-columns: 5fr 7fr;
+    }
+  }
+</style>

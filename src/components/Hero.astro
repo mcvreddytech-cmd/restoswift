@@ -1,0 +1,208 @@
+---
+import { Picture } from 'astro:assets';
+import scene from '../assets/film/hero.webp';
+import { smoothPath, type Point } from '../scripts/curve';
+
+/* Traced over the blue line in the artwork, in a 1546 × 1450 space. */
+const outer: Point[] = [
+  [1546, 531], [1440, 520], [1330, 500], [1240, 470], [1226, 446], [1160, 425], [1075, 411], [1000, 412], [922, 425],
+  [893, 445], [830, 456], [765, 458], [690, 453], [640, 445], [607, 426], [545, 423], [470, 436], [404, 467],
+  [452, 487], [465, 515], [440, 540], [370, 558], [290, 565], [232, 562],
+];
+const inner: Point[] = [
+  [232, 562], [226, 588], [258, 645], [345, 730], [275, 765], [230, 812], [217, 858], [240, 920], [310, 985],
+  [420, 1040], [560, 1077], [710, 1100], [860, 1106], [1000, 1098], [1130, 1070], [1250, 1018], [1330, 1042],
+  [1430, 1085], [1546, 1150],
+];
+const line = smoothPath([...outer, ...inner.slice(1)]);
+
+const labels = [
+  { text: 'CRM', x: 262, y: 300 },
+  { text: 'Loyalty', x: 757, y: 262 },
+  { text: 'Point of sale', x: 845, y: 503 },
+  { text: 'Delivery', x: 1440, y: 268 },
+];
+---
+
+<section class="hero dark" aria-labelledby="hero-title">
+  <div class="scene">
+    <Picture
+      src={scene}
+      formats={['avif']} fallbackFormat="webp"
+      alt="A miniature restaurant on a porcelain plate. Bridges carry a blue line from it to separate plates for CRM, loyalty and delivery."
+      widths={[640, 960, 1280, 1700, 2303]}
+      sizes="(min-width: 64rem) 66vw, 130vw"
+      loading="eager"
+      fetchpriority="high"
+      quality={72}
+    />
+    <svg class="orders" viewBox="0 0 1546 1450" aria-hidden="true">
+      <path class="leader" d="M845 524V698"></path>
+      <path class="order" d={line} pathLength="100"></path>
+      <path class="order second" d={line} pathLength="100"></path>
+    </svg>
+    <div class="labels" aria-hidden="true">
+      {labels.map((l) => <span style={`left:${(l.x / 1546) * 100}%;top:${(l.y / 1450) * 100}%`}>{l.text}</span>)}
+    </div>
+  </div>
+  <div class="wrap copy">
+    <h1 id="hero-title">Restaurant technology. <span>Better connected.</span></h1>
+    <p class="lead">
+      RestoSwift connects the POS, ordering, delivery, loyalty and kitchen systems that restaurant brands run on, so
+      they work as one operation.
+    </p>
+    <div class="actions">
+      <a class="btn" href="/contact/">Discuss your integration needs</a>
+      <a class="btn btn-quiet" href="/solutions/">Explore our solutions</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    display: grid;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .copy {
+    padding-block: 3.5rem 0;
+  }
+  h1 {
+    max-width: 11ch;
+  }
+  h1 span {
+    display: block;
+    color: var(--sky);
+  }
+  .lead {
+    max-width: 30rem;
+    margin-block: 1.75rem 2.25rem;
+    color: var(--porcelain);
+  }
+  .scene {
+    position: relative;
+    order: 2;
+    width: 132%;
+    margin: -12% 0 -14% -14%;
+    z-index: -1;
+  }
+  .scene img {
+    width: 100%;
+    mask-image: linear-gradient(to bottom, transparent 2%, #000 24%);
+  }
+  .orders {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+  }
+  .leader {
+    stroke: var(--porcelain);
+    stroke-width: 2.5;
+  }
+  .order {
+    fill: none;
+    stroke: #fff;
+    stroke-width: 9;
+    stroke-linecap: round;
+    stroke-dasharray: 1.6 98.4;
+    stroke-dashoffset: 1.6;
+    filter: drop-shadow(0 0 9px #7cc4ff);
+    animation: travel 11s linear infinite;
+  }
+  .second {
+    animation-delay: -5.5s;
+  }
+  @keyframes travel {
+    to {
+      stroke-dashoffset: -98.4;
+    }
+  }
+  .labels span {
+    position: absolute;
+    translate: -50% -50%;
+    font-size: clamp(0.75rem, 0.6rem + 0.45vw, 1rem);
+    font-weight: 500;
+    white-space: nowrap;
+    text-shadow: 0 1px 10px var(--night), 0 0 3px var(--night);
+  }
+  @media (max-width: 89.99rem) {
+    /* The scene runs past the right edge below 1440px, so its last label would be cut off. */
+    .labels span:last-child {
+      display: none;
+    }
+  }
+  @media (min-width: 40rem) and (max-width: 63.99rem) {
+    .scene {
+      width: 112%;
+      margin: -14% 0 -12% -6%;
+    }
+  }
+  @media (min-width: 64rem) {
+    .hero {
+      min-height: min(calc(100svh - var(--header)), 62rem, 66vw);
+      align-items: center;
+    }
+    .copy {
+      padding-block: 4rem;
+    }
+    .scene {
+      /* Colours sampled down the artwork's left edge, so it dissolves into the page without a seam. */
+      --wood: linear-gradient(to bottom, #151417 6%, #2c1f1c 17%, #56382a 28%, #5c3f30 39%, #482e21 50%, #412b20 61%, #3d271d 72%, #3c261c 83%, #36221b 94%);
+      position: absolute;
+      order: 0;
+      right: 0;
+      top: 50%;
+      width: max(66vw, calc((100svh - var(--header)) * 1.1));
+      max-width: 74vw;
+      margin: 0;
+      translate: 0 -49.5%;
+    }
+    .scene::before {
+      content: '';
+      position: absolute;
+      inset: 0 92% 0 -100vw;
+      background: var(--wood);
+    }
+    .scene img {
+      position: relative;
+      mask-image: linear-gradient(to right, transparent, #000 8%);
+    }
+    .copy::before {
+      content: '';
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 52%;
+      z-index: -1;
+      background: linear-gradient(to right, rgb(18 14 14 / 0.8) 45%, transparent);
+    }
+  }
+  /* Small laptops: narrow the text column and push the scene partly out of frame. */
+  @media (min-width: 64rem) and (max-width: 79.99rem) {
+    .hero {
+      min-height: 68vw;
+    }
+    .scene {
+      right: -14vw;
+      width: 78vw;
+      max-width: none;
+    }
+    .lead,
+    .actions {
+      max-width: 21.5rem;
+    }
+  }
+  @media (min-width: 80rem) and (max-width: 89.99rem) {
+    .scene {
+      right: -7vw;
+    }
+    .lead {
+      max-width: 26rem;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .order {
+      display: none;
+    }
+  }
+</style>

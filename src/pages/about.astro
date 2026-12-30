@@ -1,0 +1,141 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Why from '../components/Why.astro';
+import Cta from '../components/Cta.astro';
+import restaurant from '../assets/film/restaurant.webp';
+import { site } from '../data/site';
+
+const meaning = [
+  'Bringing POS systems, delivery platforms, loyalty, CRM and the rest of the restaurant stack together, so information entered once is useful everywhere.',
+  'Making complex integrations and everyday workflows easier to manage, by taking the complexity off the counter and putting it where it can be looked after.',
+  'Helping restaurants, technology vendors and enterprise brands scale on connected foundations, so the next location or channel builds on the last.',
+];
+---
+
+<Base
+  title="About RestoSwift Solutions | Our vision, mission and approach"
+  description="RestoSwift Solutions bridges restaurant business needs and technology-driven growth. Read about our vision, our mission and the three promises behind our motto."
+>
+  <PageHero
+    title="We build the bridge."
+    lead="RestoSwift sits between what a restaurant business needs and what its technology can do. Our work is to close that distance."
+    image={restaurant}
+    alt="A miniature restaurant on a round plate, linked by bridges to the systems around it"
+    position="50% 55%"
+  />
+
+  <section class="section" aria-label="Vision and mission">
+    <div class="wrap statements">
+      <div>
+        <h2>Vision</h2>
+        <p>
+          A restaurant industry where every system works together, and technology enables the business instead of standing
+          in its way.
+        </p>
+      </div>
+      <div>
+        <h2>Mission</h2>
+        <p>
+          To connect restaurant technology, make complex integrations simpler, and help teams focus on the guest in front
+          of them.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section promises" aria-labelledby="p-title">
+    <div class="wrap">
+      <h2 id="p-title" class="sr-only">Our three promises</h2>
+      {
+        site.motto.map((m, i) => (
+          <article>
+            <h3 class="promise">
+              <span>{m.verb}</span> {m.rest}
+            </h3>
+            <p class="lead">{meaning[i]}</p>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="ph-title">
+    <div class="wrap philosophy">
+      <h2 id="ph-title">Restaurants first. Then the technology.</h2>
+      <div>
+        <p>
+          Most restaurants already have plenty of technology. What they need is for it to cooperate. So we begin with the
+          operation: who takes the order, who cooks it, who needs to know, and what happens when something fails.
+        </p>
+        <p>
+          Then we look at the systems. What can they do natively? What do their APIs allow? What is worth building, and
+          what is better left alone? We would rather connect two good systems than sell you a third.
+        </p>
+        <p>
+          Our focus is restaurants and hospitality. Peak hours, staff turnover and unreliable connections make it a
+          demanding place to run software, so we plan for all three.
+        </p>
+      </div>
+    </div>
+  </section>
+  <Why />
+  <Cta />
+</Base>
+
+<style>
+  .statements {
+    display: grid;
+    gap: 3rem clamp(3rem, 7vw, 7rem);
+  }
+  .statements h2 {
+    font-size: 1.0625rem;
+    letter-spacing: 0;
+    margin-bottom: 0.875rem;
+    color: var(--blue);
+  }
+  .statements p {
+    font-size: var(--h3);
+    font-weight: 500;
+    line-height: 1.3;
+    letter-spacing: -0.022em;
+  }
+  .promises {
+    background: var(--field);
+  }
+  article {
+    display: grid;
+    gap: 1.25rem clamp(2rem, 6vw, 6rem);
+    padding-block: clamp(2rem, 4vw, 3.5rem);
+  }
+  article:not(:last-child) {
+    border-bottom: 1px solid var(--rule);
+  }
+  article h3 {
+    font-size: var(--h2);
+    line-height: 1.06;
+    letter-spacing: -0.038em;
+  }
+  .philosophy {
+    display: grid;
+    gap: 2rem clamp(2rem, 6vw, 6rem);
+  }
+  .philosophy > div {
+    display: grid;
+    gap: 1.25rem;
+    font-size: var(--text-lg);
+    color: var(--ink-soft);
+  }
+  @media (min-width: 56rem) {
+    .statements {
+      grid-template-columns: 1fr 1fr;
+    }
+    article {
+      grid-template-columns: 7fr 5fr;
+      align-items: end;
+    }
+    .philosophy {
+      grid-template-columns: 5fr 7fr;
+    }
+  }
+</style>
